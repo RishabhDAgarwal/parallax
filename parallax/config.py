@@ -22,7 +22,8 @@ DEFAULTS: dict[str, Any] = {
         # "synthetic", a webcam index ("0", "1" ...) or a stream URL
         # (e.g. "http://192.168.1.20:8080/video" from an IP-camera phone app)
         "source": "synthetic",
-        "backend": "dshow",          # dshow | msmf | any   (webcam indices only)
+        # auto = DirectShow on Windows, AVFoundation on macOS, V4L2 on Linux
+        "backend": "auto",           # auto | dshow | msmf | avfoundation | v4l2 | any   (webcam indices only)
         "width": 640,
         "height": 480,
         "fps": 30,

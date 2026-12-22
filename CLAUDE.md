@@ -21,19 +21,32 @@ where it points. Switching the torch off closes the portal and returns to black.
   control and debug panel (camera processing stages, gesture readout, sliders, simulation buttons).
 - States: DORMANT → ARMED → AWAKENING → ACTIVE → CLOSING → DORMANT (`parallax/state_machine.py`).
 
-## Set up on a new machine (Windows)
+## Set up on a new machine (macOS, Windows or Linux)
 
-1. Install Python 3.10+ (developed on 3.14).
-2. `pip install -r requirements.txt`. On the original laptop the command was `py -3.14`,
-   because `python` was not on PATH there. Use whatever works on this machine.
-3. Check: `python -m unittest discover -s tests -t .` (35 tests, about 20 s, all should pass).
-4. Try it without hardware: `python run.py` (synthetic camera). In the dashboard, use
-   **Test open→close cycle**, or the **Simulation** buttons.
-5. With the webcam: `python run.py --source 0 --show-projector`. If the laptop has more than
-   one camera, try `--source 1`.
-6. With a projector: connect HDMI, **Win+P → Extend**, then `python run.py --source 0 --kiosk`.
-   This opens the projector page fullscreen on the second display, which is assumed to be to
-   the right of the main screen. Otherwise, drag a projector tab there and press **F**.
+The project runs on all three: plain Python + OpenCV + NumPy, and a browser. It was built on
+Windows, and the README's commands use the Windows `py -3.14` launcher. **On a Mac use
+`python3` wherever the README says `py -3.14`.**
+
+1. Python 3.10+ (developed on 3.14). Mac: from python.org or `brew install python`.
+   Optionally make a venv: `python3 -m venv .venv && source .venv/bin/activate`.
+2. `python3 -m pip install -r requirements.txt`
+3. Check: `python3 -m unittest discover -s tests -t .` (35 tests, about 20 s, all should pass).
+4. Try it without hardware: `python3 run.py` (synthetic camera). The dashboard opens in the
+   browser. Use **Test open→close cycle**, or the **Simulation** buttons.
+5. With the webcam: `python3 run.py --source 0 --show-projector`.
+   - **macOS camera permission:** the first run asks for camera access for the app running
+     Python (Terminal / iTerm / VS Code). If the camera doesn't work, enable that app in
+     **System Settings → Privacy & Security → Camera**, then restart that app.
+   - The camera backend is chosen automatically (`camera.backend = "auto"`: AVFoundation on
+     macOS, DirectShow on Windows). If the wrong camera opens (an iPhone can appear as a
+     Continuity Camera), try `--source 1`.
+6. With a projector:
+   - Mac: **System Settings → Displays**, set the projector to **Extended display** (not
+     Mirror), placed to the right of the main display.
+   - Windows: **Win+P → Extend**.
+   - Then `python3 run.py --source 0 --kiosk`. This opens the projector page fullscreen on the
+     second display, using Chrome or Edge (macOS: looked up in `/Applications`). If it doesn't
+     land there, open the projector URL, drag the window to the projector and press **F**.
 
 `config/settings.json` is not in git. It holds per-machine tuning saved from the dashboard
 (thresholds, projection corners) and is created when you save. Defaults are in

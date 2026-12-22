@@ -17,6 +17,9 @@ py -3.14 -m pip install -r requirements.txt      # OpenCV + NumPy only
 py -3.14 run.py                                   # synthetic camera, no hardware needed
 ```
 
+The commands use the Windows `py` launcher. On **macOS / Linux** use `python3` instead
+(`python3 -m pip install -r requirements.txt`, `python3 run.py ...`); see **macOS notes** below.
+
 * Dashboard (laptop): <http://127.0.0.1:8765/dashboard.html> (opens automatically)
 * Projector: <http://127.0.0.1:8765/projector.html> — drag to the projector display,
   press **F** or double-click for fullscreen. Or start with `--kiosk` to open it fullscreen
@@ -66,11 +69,24 @@ mouse = torch, arrows/WASD/QE = head.
 
 ### Connecting the projector
 
-1. Connect it (HDMI) and press **Win + P → Extend**.
+1. Connect it (HDMI) and press **Win + P → Extend**. On a Mac: **System Settings → Displays**,
+   select the projector and set it to **Extended display** (not Mirror), placed to the right.
 2. `py -3.14 run.py --source 0 --kiosk` opens the projector page fullscreen on the second
    display (or drag a projector tab there and press **F**).
 3. Map the projection area (below), then run **Torch calibration** on the dashboard.
 4. Set **World → Projected width** to the real width of the image on the wall.
+
+### macOS notes
+
+* Use `python3` for every command. Install Python from python.org (or `brew install python`).
+* The first webcam run triggers the macOS camera prompt for the app running Python (Terminal,
+  iTerm or VS Code). If it was denied, enable that app in **System Settings → Privacy &
+  Security → Camera** and restart it. A camera that "opens" but gives no frames is usually this.
+* The webcam backend is picked automatically (`camera.backend = "auto"`: AVFoundation on macOS,
+  DirectShow on Windows). `--source 0` is the built-in FaceTime camera. An iPhone nearby may
+  show up as a Continuity Camera, so try `--source 1` if the wrong camera opens.
+* `--kiosk` looks for Chrome or Edge in `/Applications`. If it can't find them, open the
+  projector URL in any browser, drag the window to the projector and press **F**.
 
 ### Projection area (corner pin)
 

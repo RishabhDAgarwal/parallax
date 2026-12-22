@@ -27,24 +27,36 @@ from parallax.server import Server
 
 
 def primary_width() -> int:
+    """Width of the main display (the projector is assumed to sit to its right)."""
     try:
-        import ctypes
-        return int(ctypes.windll.user32.GetSystemMetrics(0))
+        if sys.platform == "win32":
+            import ctypes
+            return int(ctypes.windll.user32.GetSystemMetrics(0))
+        import tkinter                      # macOS / Linux (ships with the python.org installers)
+        root = tkinter.Tk()
+        root.withdraw()
+        w = int(root.winfo_screenwidth())
+        root.destroy()
+        return w
     except Exception:
         return 1920
 
 
 def open_kiosk(url: str, x: int) -> None:
-    """Open the projector page fullscreen on the extended display (Edge or Chrome)."""
+    """Open the projector page fullscreen on the extended display (Chrome or Edge)."""
     candidates = [
-        shutil.which("msedge"), shutil.which("chrome"),
+        shutil.which("msedge"), shutil.which("chrome"), shutil.which("google-chrome"), shutil.which("chromium"),
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
     ]
     exe = next((c for c in candidates if c and os.path.exists(c)), None)
     if not exe:
-        print("[run] no Edge/Chrome found for kiosk mode - open the projector URL manually")
+        print("[run] no Chrome/Edge found for kiosk mode - open the projector URL manually "
+              "(drag the window to the projector, press F)")
         return
     profile = os.path.join(tempfile.gettempdir(), "parallax-projector-profile")
     subprocess.Popen([exe, f"--user-data-dir={profile}", "--kiosk", url, f"--window-position={x},0",

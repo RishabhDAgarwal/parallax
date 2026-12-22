@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import queue
+import sys
 import threading
 import time
 from typing import Any
@@ -77,7 +78,17 @@ class FrameSource:
 
 
 # ---------------------------------------------------------------------- camera
-_BACKENDS = {"dshow": getattr(cv2, "CAP_DSHOW", 0), "msmf": getattr(cv2, "CAP_MSMF", 0), "any": 0}
+_BACKENDS = {"dshow": getattr(cv2, "CAP_DSHOW", 0), "msmf": getattr(cv2, "CAP_MSMF", 0),
+             "avfoundation": getattr(cv2, "CAP_AVFOUNDATION", 0), "v4l2": getattr(cv2, "CAP_V4L2", 0), "any": 0}
+
+
+def camera_backend(name: str | None) -> int:
+    """OpenCV capture API for a backend name; 'auto' picks the native one for this OS."""
+    name = (name or "auto").lower()
+    if name == "auto":
+        name = {"win32": "dshow", "darwin": "avfoundation"}.get(sys.platform,
+                                                                 "v4l2" if sys.platform.startswith("linux") else "any")
+    return _BACKENDS.get(name, 0)
 
 
 class CameraSource(FrameSource):
@@ -95,7 +106,7 @@ class CameraSource(FrameSource):
     def _open(self):
         spec = self.spec.strip()
         if spec.isdigit():
-            cap = cv2.VideoCapture(int(spec), _BACKENDS.get(self.cfg.get("backend", "dshow"), 0))
+            cap = cv2.VideoCapture(int(spec), camera_backend(self.cfg.get("backend")))
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.cfg["width"])
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.cfg["height"])
             cap.set(cv2.CAP_PROP_FPS, self.cfg["fps"])
