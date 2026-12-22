@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# per-machine tuning (projection corners, thresholds) saved from the dashboard
+config/settings.json
+config/*.tmp
+.venv/
+venv/

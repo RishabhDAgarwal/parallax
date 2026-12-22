@@ -1,0 +1,3 @@
+# Python >= 3.10. Everything else (HTTP, WebSocket, MJPEG server) uses the standard library.
+opencv-python>=4.8    # needs cv2.FaceDetectorYN (head tracking); developed against OpenCV 5.0
+numpy>=1.24

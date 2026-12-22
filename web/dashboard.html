@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PARALLAX · Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./css/dashboard.css">
+</head>
+<body>
+<header>
+  <div class="brand">PARALLAX <span>The Awakening · control</span></div>
+  <div id="state" class="state DORMANT">DORMANT</div>
+  <div class="hstats">
+    <span id="stateTime">0.0 s</span>
+    <span id="conn" class="bad">offline</span>
+    <span>cam <b id="camFps">–</b> fps</span>
+    <span>proc <b id="procMs">–</b> ms</span>
+    <span>render <b id="renderFps">–</b> fps</span>
+    <span>projectors <b id="projCount">0</b></span>
+    <a href="./projector.html" target="_blank" rel="noopener">open projector ↗</a>
+  </div>
+</header>
+
+<main>
+  <section class="col vision">
+    <div class="panel">
+      <h2>Processing stages <small>click a tile to enlarge</small></h2>
+      <img id="mosaic" class="stream" alt="mosaic" src="/stream/mosaic">
+    </div>
+    <div class="panel">
+      <h2>Focus <select id="focusSel"></select></h2>
+      <img id="focus" class="stream" alt="focus" src="/stream/overlay">
+    </div>
+  </section>
+
+  <section class="col telemetry">
+    <div class="panel">
+      <h2>LED trajectory <small>last 4 s · camera coordinates</small></h2>
+      <canvas id="traj" width="420" height="300"></canvas>
+    </div>
+    <div class="panel">
+      <h2>Vertical position &amp; gesture confidence <small>last 8 s</small></h2>
+      <canvas id="disp" width="420" height="200"></canvas>
+    </div>
+    <div class="panel">
+      <h2>Gesture</h2>
+      <div class="bar"><div id="gConfBar"></div><span id="gConf">0.00</span></div>
+      <table class="kv" id="gTable"></table>
+      <div id="gFailed" class="muted"></div>
+    </div>
+    <div class="panel two">
+      <div>
+        <h2>LED</h2>
+        <table class="kv" id="ledTable"></table>
+      </div>
+      <div>
+        <h2>Head</h2>
+        <div class="bar small"><div id="hConfBar"></div><span id="hConf">0.00</span></div>
+        <table class="kv" id="headTable"></table>
+        <div id="headWarn" class="warn"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col controls">
+    <div class="panel">
+      <h2>Portal</h2>
+      <div class="btns">
+        <button data-cmd="force_open">Open portal</button>
+        <button data-cmd="force_close">Close portal</button>
+        <button data-cmd="reset" class="warnbtn">Reset FSM</button>
+        <button data-cmd="arm">Arm</button>
+        <button id="testCycle">Test open→close cycle</button>
+        <button data-cmd="reset_tracker">Reset tracker</button>
+      </div>
+      <label class="inline">Awakening <input type="range" id="awakenDur" min="0.5" max="10" step="0.1"><b id="awakenDurV"></b> s</label>
+      <label class="inline">Closing <input type="range" id="closeDur" min="0.5" max="10" step="0.1"><b id="closeDurV"></b> s</label>
+    </div>
+
+    <div class="panel">
+      <h2>Simulation <small>draws into the camera frame → real DIP pipeline</small></h2>
+      <div class="padrow">
+        <canvas id="ledPad" width="200" height="150" title="drag to move the simulated LED"></canvas>
+        <div class="btns col2">
+          <button id="simLed">LED on/off</button>
+          <button data-script="gesture_up" class="accent">Upward gesture</button>
+          <button data-script="gesture_down">Downward gesture</button>
+          <button data-loss="0.8">Loss 0.8 s</button>
+          <button data-loss="3.5">Loss 3.5 s</button>
+          <button data-script="jitter">Jitter (neg.)</button>
+          <button data-script="walk">Walk (neg.)</button>
+          <button data-script="flick">Flick (neg.)</button>
+          <button id="simRefl">Static reflection</button>
+          <button id="simHot">Hot pixels</button>
+        </div>
+      </div>
+      <label class="inline">LED size <input type="range" id="simSize" min="0.3" max="3" step="0.05" value="1"></label>
+    </div>
+
+    <div class="panel">
+      <h2>Head simulation</h2>
+      <div class="padrow">
+        <canvas id="headPad" width="200" height="130" title="drag to move the simulated eye"></canvas>
+        <div>
+          <label class="check"><input type="checkbox" id="headSim"> simulate head</label>
+          <label class="inline">distance <input type="range" id="headZ" min="0.6" max="5" step="0.05" value="2.2"><b id="headZV">2.2</b> m</label>
+          <button data-cmd="head_center">Calibrate head centre</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Torch calibration</h2>
+      <div id="calibMsg" class="muted">Using input rectangle (no homography).</div>
+      <div class="btns">
+        <button data-cmd="calib_start">Start 4-point wizard</button>
+        <button data-cmd="calib_capture">Capture now</button>
+        <button data-cmd="calib_cancel">Cancel</button>
+        <button data-cmd="calib_clear">Clear</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Projection area <small>corner pin · or press M on the projector</small></h2>
+      <div id="areaMsg" class="muted">Full screen.</div>
+      <div class="btns">
+        <button id="areaEdit" class="accent">Edit area on projector</button>
+        <button id="areaReset">Full screen</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Camera</h2>
+      <div class="srcrow">
+        <input id="srcInput" placeholder="synthetic | 0 | http://phone-ip:8080/video">
+        <button id="srcApply">Apply</button>
+      </div>
+      <div class="btns">
+        <button data-src="synthetic">Synthetic</button>
+        <button data-src="0">Webcam 0</button>
+        <button data-src="1">Webcam 1</button>
+      </div>
+      <div id="camStatus" class="muted"></div>
+    </div>
+
+    <div class="panel">
+      <h2>State history</h2>
+      <ol id="history" class="log"></ol>
+      <h2>Events</h2>
+      <ol id="events" class="log"></ol>
+    </div>
+
+    <div class="panel">
+      <h2>Parameters <button id="saveCfg" class="small">Save to config/settings.json</button></h2>
+      <div id="notice" class="muted"></div>
+      <div id="params"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
